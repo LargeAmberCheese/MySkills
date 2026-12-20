@@ -17,6 +17,7 @@ MySkills/
 ├─ sync.ps1                 安装和同步
 ├─ targets.local.json       本机登记的安装位置（自动生成，不进版本库）
 ├─ AGENTS.md、CLAUDE.md     agent 在这个仓库里修改 skill 时遵守的约定
+├─ LICENSE                  MIT 许可证
 └─ README.md
 ```
 
@@ -115,7 +116,7 @@ MySkills/
 
 ## 从远程仓库安装（多台设备）
 
-这个仓库在 GitHub 上是私有仓库 `LargeAmberCheese/MySkills`。其他设备可以用 [skills](https://github.com/vercel-labs/skills) 这个命令行工具直接安装，不用先克隆仓库。它需要 Node.js 22.20 以上，Windows、macOS、Linux 通用。
+这个仓库在 GitHub 上公开：[LargeAmberCheese/MySkills](https://github.com/LargeAmberCheese/MySkills)。其他设备可以用 [skills](https://github.com/vercel-labs/skills) 这个命令行工具直接安装，不用先克隆仓库。它需要 Node.js 22.20 以上，Windows、macOS、Linux 通用。
 
 装到用户级目录，过程中会让你选要装给哪些 agent：
 
@@ -142,9 +143,8 @@ npx skills list -g
 ```
 
 - 去掉 `-g` 就是装到当前项目目录。
-- 因为是私有仓库，设备上要先有能访问它的 git 凭据、GitHub CLI 登录或 SSH 密钥。
 - 它默认把 skill 存在 `~/.agents/skills`，再给各 agent 的目录建符号链接。链接建不出来时加 `--copy` 改为复制。
-- 它会发送匿名的使用统计，设置环境变量 `DISABLE_TELEMETRY=1` 可以关闭。
+- 它会发送匿名的使用统计，公开仓库的安装会上报仓库名和 skill 名。设置环境变量 `DISABLE_TELEMETRY=1` 可以关闭。
 - agent 的名字和各自的目录见它的[文档](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)。
 
 ### 两种方式怎么配合
@@ -175,3 +175,7 @@ npx skills list -g
 | 美术 | `references/art-direction.md` |
 
 改完运行 `.\sync.ps1`。想确认改动确实改变了 agent 的做法，拿一个真实的任务在装了 skill 的项目里试一次。
+
+## 许可
+
+MIT，见 [LICENSE](LICENSE)。
