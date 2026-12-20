@@ -1,181 +1,177 @@
 # MySkills
 
-这个仓库存放长期维护的 agent skill。`skills/` 下每个文件夹是一个 skill 的源文件，装到其他项目和其他 agent 里的都是从这里同步过去的副本。
+Agent skills maintained in one place. Each folder under `skills/` is the source of one skill. Copies installed in projects and agents are made from this repository.
 
-| skill | 用途 |
+| Skill | Purpose |
 |---|---|
-| [game-dev-principles](skills/game-dev-principles/SKILL.md) | 与用户协作开发游戏时的工作准则 |
+| [game-dev-principles](skills/game-dev-principles/SKILL.md) | Working principles for building games with a user |
 
-## 目录
+## Install
 
-```
-MySkills/
-├─ skills/
-│  └─ game-dev-principles/
-│     ├─ SKILL.md           核心准则，agent 每次做游戏都会读
-│     └─ references/        分主题的细则，用到时才读
-├─ sync.ps1                 安装和同步
-├─ targets.local.json       本机登记的安装位置（自动生成，不进版本库）
-├─ AGENTS.md、CLAUDE.md     agent 在这个仓库里修改 skill 时遵守的约定
-├─ LICENSE                  MIT 许可证
-└─ README.md
-```
+The installer is the [skills](https://github.com/vercel-labs/skills) CLI. It requires Node.js 22.20 or later, runs on Windows, macOS, and Linux, and does not need a clone of this repository.
 
-## 安装
-
-以下命令都在这个仓库的目录下运行。
-
-装到本机的用户级目录，所有项目都能用到：
-
-```powershell
-.\sync.ps1 add -Global
-```
-
-只装到某一个项目：
-
-```powershell
-.\sync.ps1 add D:\Games\MyGame
-```
-
-默认同时装到 `.claude\skills` 和 `.agents\skills`，这两个位置覆盖了目前主流的 agent。要装到别的位置，用 `-Agent` 指定：
-
-```powershell
-.\sync.ps1 add D:\Games\MyGame -Agent cursor,gemini
-```
-
-| `-Agent` 的值 | 目录 | 会读这个目录的 agent |
-|---|---|---|
-| `claude`（默认） | `.claude\skills` | Claude Code；Cursor、GitHub Copilot 也兼容读取 |
-| `agents`（默认） | `.agents\skills` | Codex、Gemini CLI、Cursor、GitHub Copilot |
-| `codex` | `.codex\skills` | 旧版 Codex |
-| `cursor` | `.cursor\skills` | Cursor |
-| `gemini` | `.gemini\skills` | Gemini CLI |
-| `copilot` | `.github\skills`，用户级是 `.copilot\skills` | GitHub Copilot |
-| 其他任意值 | 当作相对路径直接使用，例如 `-Agent .myagent\skills` | |
-
-上表核对于 2026 年 12 月。各家的约定会变，以官方文档为准：[Codex](https://developers.openai.com/codex/skills)、[Cursor](https://cursor.com/docs/skills)、[Gemini CLI](https://geminicli.com/docs/cli/skills/)、[GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills)。约定变了，改 `sync.ps1` 开头的 `$AgentDirs` 和这张表。
-
-没有 skill 机制的 agent：先把 skill 装进项目，再在它会读的规则文件（比如项目的 `AGENTS.md`）里加一行，让它做游戏相关的工作前先读 `.agents/skills/game-dev-principles/SKILL.md`。
-
-仓库里以后有多个 skill 时，默认全部安装。只装其中几个，用 `-Skill` 指定名字。
-
-如果 PowerShell 提示禁止运行脚本，是本机的执行策略不允许，用 `Get-ExecutionPolicy -List` 查看后自行决定是否放开。
-
-## 更新和同步
-
-改完 `skills/` 下的源文件后运行一次，所有登记过的位置一起更新：
-
-```powershell
-.\sync.ps1
-```
-
-查看每个位置的状态：
-
-```powershell
-.\sync.ps1 status
-```
-
-| 状态 | 含义 |
-|---|---|
-| `current` | 和源文件一致 |
-| `stale` | 源文件有更新，运行 `.\sync.ps1` 即可 |
-| `edited` | 副本被直接改过（或者那里本来就有一个同名的文件夹）。同步时会跳过，不会覆盖 |
-| `missing` | 副本不在了，同步时会重新装上 |
-| `linked` | 以链接方式安装，始终是最新的 |
-| `otherlink` | 那里有一个指向别处的链接。同步时会跳过 |
-
-出现 `edited` 时，先把副本里的改动合并回源文件，再强制覆盖：
-
-```powershell
-.\sync.ps1 -Force
-```
-
-不再需要某个位置时：
-
-```powershell
-.\sync.ps1 remove D:\Games\MyGame
-```
-
-每份副本里有一个 `SYNCED_COPY.md`，写着源文件的位置。在别的项目里让 agent 修改这份 skill 时，它会据此去改源文件，而不是改副本。
-
-### 复制还是链接
-
-默认是复制。加 `-Link` 时，脚本在目标位置建一个指向源文件夹的目录链接：
-
-```powershell
-.\sync.ps1 add -Global -Link
-```
-
-| | 复制（默认） | 链接 |
-|---|---|---|
-| 更新 | 改完运行 `.\sync.ps1` | 不用同步，改了源文件立刻生效 |
-| 在别的项目里直接改了 skill | 改到的是副本，同步时会被拦下，需要合并回来 | 改到的就是源文件 |
-| 目标项目提交到 git、换机器、交给别人 | 副本跟着项目走 | 链接只在本机有效 |
-
-拿不准就用默认的复制。
-
-## 从远程仓库安装（多台设备）
-
-这个仓库在 GitHub 上公开：[LargeAmberCheese/MySkills](https://github.com/LargeAmberCheese/MySkills)。其他设备可以用 [skills](https://github.com/vercel-labs/skills) 这个命令行工具直接安装，不用先克隆仓库。它需要 Node.js 22.20 以上，Windows、macOS、Linux 通用。
-
-装到用户级目录，过程中会让你选要装给哪些 agent：
+Install for your user account. The CLI asks which agents to install for:
 
 ```powershell
 npx skills add LargeAmberCheese/MySkills -g
 ```
 
-不要交互提示时，用 `-a` 指定 agent，用 `-y` 跳过确认：
+Install without prompts by naming the agent with `-a` and confirming with `-y`:
 
 ```powershell
 npx skills add LargeAmberCheese/MySkills -g -a claude-code -y
 ```
 
-更新已安装的 skill：
+Update installed skills:
 
 ```powershell
 npx skills update -g
 ```
 
-查看已安装的 skill：
+List installed skills:
 
 ```powershell
 npx skills list -g
 ```
 
-- 去掉 `-g` 就是装到当前项目目录。
-- 它默认把 skill 存在 `~/.agents/skills`，再给各 agent 的目录建符号链接。链接建不出来时加 `--copy` 改为复制。
-- 它会发送匿名的使用统计，公开仓库的安装会上报仓库名和 skill 名。设置环境变量 `DISABLE_TELEMETRY=1` 可以关闭。
-- agent 的名字和各自的目录见它的[文档](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)。
+- Without `-g`, the skill is installed into the current project.
+- The CLI stores skills in `~/.agents/skills` and creates symbolic links in each agent's folder. If links cannot be created, add `--copy`.
+- The CLI sends anonymous usage statistics, including the repository and skill name for public repositories. Set the environment variable `DISABLE_TELEMETRY=1` to turn this off.
+- Agent names and their folders are listed in the CLI's [agent documentation](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
 
-### 两种方式怎么配合
+## Repository layout
 
-| 场景 | 用哪个 |
+```
+MySkills/
+├─ skills/
+│  └─ game-dev-principles/
+│     ├─ SKILL.md           Core principles, read every time the skill is used
+│     └─ references/        Details by topic, read when needed
+├─ sync.ps1                 Local install and sync (Windows)
+├─ targets.local.json       Targets registered on this machine (generated, not committed)
+├─ AGENTS.md, CLAUDE.md     Conventions for agents editing skills in this repository
+├─ LICENSE
+└─ README.md
+```
+
+## Local install with sync.ps1
+
+`sync.ps1` installs skills straight from a local clone, without Node.js and without pushing first. It is meant for the machine where the skills are edited, and it runs on Windows PowerShell 5.1 or later. Run the commands from the repository folder.
+
+Install for every project on this machine:
+
+```powershell
+.\sync.ps1 add -Global
+```
+
+Install into one project:
+
+```powershell
+.\sync.ps1 add D:\Games\MyGame
+```
+
+By default the skill goes to `.claude\skills` and `.agents\skills`, which together cover the most common agents. Use `-Agent` for other locations:
+
+```powershell
+.\sync.ps1 add D:\Games\MyGame -Agent cursor,gemini
+```
+
+| `-Agent` value | Folder | Read by |
+|---|---|---|
+| `claude` (default) | `.claude\skills` | Claude Code. Cursor and GitHub Copilot also read it |
+| `agents` (default) | `.agents\skills` | Codex, Gemini CLI, Cursor, GitHub Copilot |
+| `codex` | `.codex\skills` | Older Codex versions |
+| `cursor` | `.cursor\skills` | Cursor |
+| `gemini` | `.gemini\skills` | Gemini CLI |
+| `copilot` | `.github\skills`, or `.copilot\skills` with `-Global` | GitHub Copilot |
+| Anything else | Used as a relative path, for example `-Agent .myagent\skills` | |
+
+This table was checked in December 2026. Conventions change, so the official documentation is authoritative: [Codex](https://developers.openai.com/codex/skills), [Cursor](https://cursor.com/docs/skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/), [GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills). When a convention changes, update `$AgentDirs` at the top of `sync.ps1` and this table.
+
+- For an agent with no skill support, install the skill into the project, then add a line to the rules file the agent reads (for example the project's `AGENTS.md`) telling it to read `.agents/skills/game-dev-principles/SKILL.md` before game-related work.
+- When the repository holds several skills, all are installed by default. Use `-Skill` to name the ones to install.
+- If PowerShell refuses to run scripts, the machine's execution policy is blocking them. Check it with `Get-ExecutionPolicy -List` and decide whether to change it.
+
+### Update
+
+Each folder that `sync.ps1` installs into is registered as a target. After editing a source under `skills/`, update every target:
+
+```powershell
+.\sync.ps1
+```
+
+Show the state of each target:
+
+```powershell
+.\sync.ps1 status
+```
+
+| State | Meaning |
 |---|---|
-| 其他设备，只使用 skill | `npx skills` |
-| 编辑 skill 的这台设备，改完想马上试，还没推送 | `sync.ps1` |
+| `current` | The copy matches the source |
+| `stale` | The source has changed. Run `.\sync.ps1` |
+| `edited` | The copy was changed in place, or an unrelated folder with the same name was already there. Sync skips it and does not overwrite it |
+| `missing` | The copy is gone. Sync installs it again |
+| `linked` | Installed as a link. Always current |
+| `otherlink` | A link to somewhere else is in the way. Sync skips it |
 
-同一台设备上只用一种方式。两者装到同一个目录会互相覆盖。
+For an `edited` copy, merge its changes back into the source, then overwrite the copy:
 
-日常流程：在这台设备上改源文件，用 `.\sync.ps1` 同步到本机试用，没问题后提交并推送，其他设备运行 `npx skills update -g`。
+```powershell
+.\sync.ps1 -Force
+```
 
-`targets.local.json` 记的是本机路径，已在 `.gitignore` 里排除。
+Remove a target:
 
-## 修改 skill 的内容
+```powershell
+.\sync.ps1 remove D:\Games\MyGame
+```
 
-和 agent 做游戏时发现了新的问题，或者有了新的见解：在这个仓库里开一个 agent 会话，把现象和你的看法告诉它，让它补进去。你可以用中文说，skill 本身一律用英文写。写法上的约定在 [AGENTS.md](AGENTS.md) 里，agent 会自动读到。
+Each copy contains a `SYNCED_COPY.md` that gives the location of the source. An agent asked to change the skill from another project uses it to edit the source instead of the copy.
 
-| 内容 | 放在哪里 |
+### Copy or link
+
+The default is a copy. With `-Link`, the script creates a directory junction to the source folder instead:
+
+```powershell
+.\sync.ps1 add -Global -Link
+```
+
+| | Copy (default) | Link |
+|---|---|---|
+| Updating | Run `.\sync.ps1` after editing | Nothing to run. Edits to the source apply at once |
+| The skill is edited from another project | The edit lands in the copy, sync skips it, and it must be merged back | The edit lands in the source |
+| The target project is committed to git, moved to another machine, or shared | The copy travels with the project | The link works on this machine only |
+
+When unsure, use the default.
+
+### Using both installers
+
+| Situation | Use |
 |---|---|
-| 每次做游戏都要知道的原则和原因 | `SKILL.md` |
-| 术语表和规则表的做法、怎么查证标准术语、界面文字的例子 | `references/terminology.md` |
-| 标准术语清单。只是起点，确认过的术语随时往里加 | `references/standard-terms.md` |
-| 游戏界面的做法 | `references/game-ui.md` |
-| 内容系统、抽象、人工接管、防御代码 | `references/content-systems.md` |
-| 验证和测试 | `references/iteration-and-testing.md` |
-| 美术 | `references/art-direction.md` |
+| Any other device, where the skill is only used | `npx skills` |
+| The machine where skills are edited, to try a change before pushing | `sync.ps1` |
 
-改完运行 `.\sync.ps1`。想确认改动确实改变了 agent 的做法，拿一个真实的任务在装了 skill 的项目里试一次。
+Use one installer per machine. Both write to the same folders and would overwrite each other.
 
-## 许可
+The usual flow: edit the source, run `.\sync.ps1` to try it locally, commit and push, then run `npx skills update -g` on the other devices.
 
-MIT，见 [LICENSE](LICENSE)。
+## Editing a skill
+
+When a new problem or insight comes up while building a game with an agent, open an agent session in this repository, describe what happened and what you think of it, and have the agent add it. You can write in any language. The skills themselves are in English. The conventions are in [AGENTS.md](AGENTS.md), which agents read automatically.
+
+| Content | Location |
+|---|---|
+| Principles and reasons needed every time | `SKILL.md` |
+| Keeping a glossary and a rules reference, researching a standard term, examples of in-game text | `references/terminology.md` |
+| The list of standard terms. A starting point, extended as terms are confirmed | `references/standard-terms.md` |
+| Game UI | `references/game-ui.md` |
+| Content systems, abstraction, handover, defensive code | `references/content-systems.md` |
+| Verification and tests | `references/iteration-and-testing.md` |
+| Art | `references/art-direction.md` |
+
+After editing, run `.\sync.ps1`. To confirm that a change alters what an agent does, try a real task in a project where the skill is installed.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

@@ -4,12 +4,12 @@ This repository holds agent skills that the user maintains over time. `skills/<n
 
 ## Language
 
-Write skills in English, never in Chinese. This covers `SKILL.md`, everything under `references/`, and the frontmatter `description`.
+Write everything in this repository in English, never in Chinese. This covers each skill's `SKILL.md`, everything under `references/`, the frontmatter `description`, `README.md`, and comments in scripts and config files.
 
 - Use standard, clean, concise English. Wording is accurate and consistent: one name per concept, the same name every time.
 - Use the established term of the field (HUD, tooltip, playtest, data-driven, 9-slice, pixels per unit). Do not invent terms or abbreviations, and do not write filler. A skill must meet the standard it sets.
 - When you are not sure which term is the most common, search the web before choosing. If research finds no established term, describe the thing in plain words and define it once where it is first used.
-- No Chinese text in skill files, including examples.
+- No Chinese text in any file, including examples.
 - The user writes in Chinese. Reply to the user in Chinese, and render their reasoning and examples faithfully in English when adding them to a skill.
 
 ## The standard terms list
